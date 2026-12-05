@@ -104,6 +104,7 @@ function showDetail(product) {
 
 function notify(message) {
   clearTimeout(toastTimer);
+  toast.textContent = '';
   const status = detailDialog.open ? document.querySelector('#detail-status') : toast;
   status.textContent = message;
   toastTimer = setTimeout(() => { status.textContent = ''; }, 2800);
