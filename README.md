@@ -1,17 +1,12 @@
-Este es un proyecto de plataforma web de comercio electrónico (E-commerce)
-enfocado en la venta de productos ecológicos, biodegradables y residuo cero (zero waste).
-Nuestro objetivo es facilitar el acceso a un estilo de vida más consciente y respetuoso con el medio ambiente.
+# EcoMarket
 
-Descripcion ddel proyecto:
-EcoMarket es una solución digital moderna que conecta a consumidores conscientes con
-alternativas sustentables para el día a día. La plataforma permite a los usuarios explorar productos
-por categorías (hogar, cuidado personal, alimentación, etc.), gestionar un carrito de compras y 
-conocer el impacto ambiental positivo de sus elecciones de consumo.
+Catálogo de productos para el hogar, la alimentación y el cuidado personal. La tienda funciona con HTML, CSS y JavaScript, sin dependencias de instalación.
 
-El proyecto fue construido utilizando el siguiente stack tecnológico:
+Abre `index.html` desde la raíz para ver la tienda. Si usas GitHub Pages, publica desde la raíz de la rama elegida.
 
-Frontend: HTML5, CSS3 (Sass / Tailwind CSS para estilos)
+- Busca por nombre, descripción o categoría. La búsqueda reconoce palabras sin tildes.
+- Combina la búsqueda con una categoría y un orden de resultados.
+- Abre la ficha de un producto pulsando su foto.
+- Añade productos al carrito, ajusta las cantidades y descarga la lista. El navegador guarda el carrito localmente. La tienda es un catálogo académico sin procesamiento de pedidos ni pagos.
 
-Fuentes: Google Fonts (un estilo muy natural y limpio)
-
-Control de Versiones: Git y GitHub.
+Los productos, precios en pesos colombianos y categorías se editan en `catalogo.js`.
