@@ -6,9 +6,10 @@
   <meta name="description" content="Explora el catálogo de EcoMarket para el hogar, la cocina y el cuidado personal.">
   <title>EcoMarket · Productos para el día a día</title>
   <link rel="icon" href="assets/logo.png" type="image/png">
-  <link rel="stylesheet" href="estilos.css">
-  <script src="catalogo.js" defer></script>
-  <script src="tienda.js" defer></script>
+  <link rel="stylesheet" href="CSS/estilos.css">
+  <script src="main/catalogo.js" defer></script>
+  <script src="main/datos.js" defer></script>
+  <script src="main/tienda.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -18,25 +19,25 @@
       <nav aria-label="Navegación principal">
         <a href="#inicio" aria-current="location">Inicio</a>
         <a href="#tienda">Tienda</a>
-        <a href="#nosotros">Nosotros</a>
+        <a href="#nosotros">Nuestra Historia</a>
         <a href="#contacto">Contacto</a>
       </nav>
-      <button type="button" class="cart-trigger" id="open-cart">Carrito <span id="cart-count">0</span></button>
+      <button type="button" class="cart-trigger" id="open-cart"><svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6M9 20h.01M18 20h.01" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="sr-only">Carrito</span><span id="cart-count">0</span></button>
     </div>
   </header>
-  <main class="wrap" id="contenido">
+  <main id="contenido">
     <section id="inicio" class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Compra responsable.<br><em>Vive sostenible.</em></h1>
-        <p>Encuentra alternativas reutilizables para tu hogar, tu cocina y tu rutina de cuidado personal.</p>
+        <h1 id="hero-title">Bienvenidos a EcoMarket</h1>
+        <p>Compra responsable, vive sostenible</p>
         <a class="button primary" href="#tienda">Explorar catálogo <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="hero-photo"><img src="assets/portada.jpg" width="1000" height="1000" alt="Productos reutilizables para la cocina y el cuidado personal" fetchpriority="high"></div>
     </section>
 
-    <section id="tienda" class="shop" aria-labelledby="shop-title">
+    <section id="tienda" class="shop wrap" aria-labelledby="shop-title">
+      <div class="shop-banner"><h2>Bienvenidos a la Tienda de EcoMarket</h2></div>
       <div class="section-heading">
-        <div><h2 id="shop-title">El catálogo</h2><p>Explora por categoría o busca un producto.</p></div>
+        <div><h2 id="shop-title">Productos destacados</h2><p>Explora por categoría o busca un producto.</p></div>
         <div class="search">
           <label class="sr-only" for="search">Buscar productos</label>
           <input type="search" id="search" placeholder="Buscar productos…" autocomplete="off">
@@ -69,7 +70,7 @@
       <div class="more-row"><button type="button" id="more" class="button outline" hidden>Ver más productos <span aria-hidden="true">↓</span></button></div>
     </section>
 
-    <section id="nosotros" class="about" aria-labelledby="about-title">
+    <section id="nosotros" class="about wrap" aria-labelledby="about-title">
       <img src="assets/nosotros.jpg" width="1000" height="1000" loading="lazy" alt="Trío de jabones botánicos y jabonera de madera">
       <div>
         <h2 id="about-title">Sobre EcoMarket</h2>
@@ -81,8 +82,8 @@
 
   <footer id="contacto">
     <div class="wrap footer-inner">
-      <div><h2>Contacto</h2><p>Consulta el repositorio y contacta al equipo del proyecto en GitHub.</p></div>
-      <a class="button outline" href="https://github.com/ninistrellita/Proyecto-EcoMarket">Proyecto en GitHub <span aria-hidden="true">↗</span></a>
+      <div><h2>Contacto</h2><p>Brenda Nicol Carrillo Gonzalez</p></div>
+      <a class="button outline" href="https://github.com/ninistrellita/Proyecto-EcoMarket">Proyecto en GitHub <span aria-hidden="true">↗</span></a><a class="button outline" href="admin/index.html">Administración</a>
     </div>
   </footer>
 
@@ -92,10 +93,10 @@
   </dialog>
   <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
     <div class="dialog-top"><h2 id="cart-title">Tu carrito</h2><form method="dialog"><button class="close" aria-label="Cerrar carrito">×</button></form></div>
-    <div id="cart-items"></div>
+    <div id="cart-items"></div><div id="cart-feedback" role="status" class="cart-feedback"></div>
     <div class="cart-summary" id="cart-summary" hidden>
       <div><strong>Subtotal</strong><strong id="subtotal"></strong></div>
-      <button type="button" id="download-cart" class="button primary">Descargar lista</button>
+      <form id="checkout"><label for="customer">Nombre del cliente</label><input type="text" id="customer" name="customer" required maxlength="80" autocomplete="name"><button type="submit" class="button primary">Registrar compra de prueba</button></form>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status"></div>

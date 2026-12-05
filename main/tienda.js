@@ -7,10 +7,10 @@ const cartDialog = document.querySelector('#cart-dialog');
 const detailDialog = document.querySelector('#product-dialog');
 const cartItems = document.querySelector('#cart-items');
 const toast = document.querySelector('#toast');
-const labels = { hogar: 'Hogar', cuidado: 'Cuidado personal', alimentos: 'Alimentos' };
-const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const { categories: labels, money: currency, escape } = market;
 const collator = new Intl.Collator('es', { sensitivity: 'base' });
-const byId = new Map(products.map(product => [product.id, product]));
+let currentProducts = market.read().catalog;
+let byId = new Map(currentProducts.map(product => [product.id, product]));
 const pageSize = 8;
 const maxQuantity = 99;
 const cartKey = 'ecomarket-carrito-v1';
@@ -18,7 +18,7 @@ const cartKey = 'ecomarket-carrito-v1';
 let activeCategory = 'todo';
 let limit = pageSize;
 let toastTimer;
-const cart = readCart();
+let cart = readCart();
 
 function readCart() {
   try {
@@ -38,7 +38,7 @@ function normalize(text) {
 
 function getResults() {
   const words = normalize(search.value).trim().split(/\s+/);
-  const results = products.filter(product => {
+  const results = currentProducts.filter(product => {
     const text = normalize([product.name, product.description, ...product.categories.map(key => labels[key])].join(' '));
     return (activeCategory === 'todo' || product.categories.includes(activeCategory))
       && words.every(word => text.includes(word));
@@ -50,17 +50,17 @@ function getResults() {
   return results;
 }
 
-// Product markup uses only the bundled catalog. Search text is never interpolated.
+// Escape fields from the editable catalog before inserting markup.
 function cardMarkup(product) {
   return `<article class="card">
-    <button class="product-image" type="button" data-detail="${product.id}" aria-label="Ver detalles de ${product.name}">
-      <img src="catalogo/${encodeURIComponent(product.image)}" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+    <button class="product-image" type="button" data-detail="${escape(product.id)}" aria-label="Ver detalles de ${escape(product.name)}">
+      <img src="${escape(market.imageUrl(product.image))}" alt="" width="1024" height="1024" loading="lazy" decoding="async">
     </button>
     <div class="card-copy">
       <p>${product.categories.map(key => labels[key]).join(' · ')}</p>
-      <h3>${product.name}</h3>
+      <h3>${escape(product.name)}</h3>
       <div class="card-actions"><strong>${currency.format(product.price)}</strong>
-        <button type="button" class="button outline" data-add="${product.id}" aria-label="Añadir ${product.name} al carrito">Añadir <span aria-hidden="true">+</span></button>
+        <button type="button" class="button outline" data-add="${escape(product.id)}" aria-label="Añadir ${escape(product.name)} al carrito">Añadir <span aria-hidden="true">+</span></button>
       </div>
     </div>
   </article>`;
@@ -94,9 +94,9 @@ function refreshCatalog() {
 function showDetail(product) {
   document.querySelector('#detail-title').textContent = product.name;
   document.querySelector('#detail-body').innerHTML = `<div class="detail">
-    <img src="catalogo/${encodeURIComponent(product.image)}" alt="${product.name}" width="1024" height="1024">
-    <div><p>${product.description}</p><p><strong>${currency.format(product.price)} COP</strong></p>
-    <button type="button" class="button primary" data-add="${product.id}">Añadir al carrito</button>
+    <img src="${escape(market.imageUrl(product.image))}" alt="${escape(product.name)}" width="1024" height="1024">
+    <div><p>${escape(product.description)}</p><p><strong>${currency.format(product.price)} COP</strong></p>
+    <button type="button" class="button primary" data-add="${escape(product.id)}">Añadir al carrito</button>
     <p class="result-count" id="detail-status" role="status"></p></div>
   </div>`;
   detailDialog.showModal();
@@ -117,16 +117,20 @@ function updateCart(id, quantity) {
   }
   if (quantity > 0) cart[id] = quantity;
   else delete cart[id];
+  saveCart();
+  renderCart();
+}
+
+function saveCart() {
   try {
     localStorage.setItem(cartKey, JSON.stringify(cart));
   } catch {
     // The current cart stays usable when browser storage is unavailable.
   }
-  renderCart();
 }
 
 function getCartRows() {
-  return Object.entries(cart).map(([id, quantity]) => ({ product: byId.get(id), quantity }));
+  return Object.entries(cart).filter(([id]) => byId.has(id)).map(([id, quantity]) => ({ product: byId.get(id), quantity }));
 }
 
 function renderCart() {
@@ -137,13 +141,13 @@ function renderCart() {
   document.querySelector('#cart-summary').hidden = count === 0;
   document.querySelector('#subtotal').textContent = `${currency.format(subtotal)} COP`;
   cartItems.innerHTML = rows.map(({ product, quantity }) => `<article class="cart-line">
-    <img src="catalogo/${encodeURIComponent(product.image)}" alt="" width="56" height="56">
-    <div><h3>${product.name}</h3><p>${currency.format(product.price * quantity)}</p>
-      <div class="quantity" role="group" aria-label="Cantidad de ${product.name}">
-        <button type="button" data-id="${product.id}" data-action="minus" aria-label="Disminuir cantidad de ${product.name}">−</button>
+    <img src="${escape(market.imageUrl(product.image))}" alt="" width="56" height="56">
+    <div><h3>${escape(product.name)}</h3><p>${currency.format(product.price * quantity)}</p>
+      <div class="quantity" role="group" aria-label="Cantidad de ${escape(product.name)}">
+        <button type="button" data-id="${escape(product.id)}" data-action="minus" aria-label="Disminuir cantidad de ${escape(product.name)}">−</button>
         <span>${quantity}</span>
-        <button type="button" data-id="${product.id}" data-action="plus" aria-label="Aumentar cantidad de ${product.name}" ${quantity >= maxQuantity ? 'disabled' : ''}>+</button>
-        <button type="button" class="remove" data-id="${product.id}" data-action="remove" aria-label="Quitar ${product.name}">Quitar</button>
+        <button type="button" data-id="${escape(product.id)}" data-action="plus" aria-label="Aumentar cantidad de ${escape(product.name)}" ${quantity >= maxQuantity ? 'disabled' : ''}>+</button>
+        <button type="button" class="remove" data-id="${escape(product.id)}" data-action="remove" aria-label="Quitar ${escape(product.name)}">Quitar</button>
       </div>
     </div></article>`).join('') || '<p>Tu carrito está vacío. Añade productos desde el catálogo.</p>';
 }
@@ -176,7 +180,7 @@ document.addEventListener('click', event => {
     if (cart[id] !== previous) notify('Producto añadido al carrito.');
   }
 });
-document.querySelector('#open-cart').addEventListener('click', () => cartDialog.showModal());
+document.querySelector('#open-cart').addEventListener('click', () => { refreshData(); cartDialog.showModal(); });
 cartItems.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
@@ -188,18 +192,61 @@ cartItems.addEventListener('click', event => {
     || next.find(item => item.dataset.id === id) || next[0] || cartDialog.querySelector('.close');
   focusTarget.focus();
 });
-document.querySelector('#download-cart').addEventListener('click', () => {
+document.querySelector('#checkout').addEventListener('submit', event => {
+  event.preventDefault();
+  const feedback = document.querySelector('#cart-feedback');
+  const customer = new FormData(event.currentTarget).get('customer').trim();
+  if (!customer) {
+    feedback.textContent = 'Escribe el nombre del cliente.';
+    return;
+  }
+  const state = market.read();
+  const before = JSON.stringify(getCartRows());
+  refreshData(state.catalog);
   const rows = getCartRows();
-  const subtotal = rows.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
-  const lines = rows.map(({ product, quantity }) => `${quantity} × ${product.name} — ${currency.format(product.price * quantity)} COP`);
-  const contents = ['Mi lista de EcoMarket', '', ...lines, '', `Subtotal: ${currency.format(subtotal)} COP`].join('\n');
-  const url = URL.createObjectURL(new Blob([contents], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'lista-ecomarket.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (!rows.length || JSON.stringify(rows) !== before) {
+    feedback.textContent = 'El catálogo cambió. Revisa el carrito antes de registrar la compra.';
+    return;
+  }
+  const lines = rows.map(({ product, quantity }) => ({ name: product.name, price: product.price, quantity }));
+  const sale = {
+    id: crypto.randomUUID(), date: new Date().toISOString(), customer, lines,
+    total: lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
+  };
+  try {
+    market.write({ ...state, sales: [...state.sales, sale] });
+  } catch {
+    feedback.textContent = 'El navegador no pudo registrar la compra.';
+    return;
+  }
+  Object.keys(cart).forEach(id => delete cart[id]);
+  saveCart();
+  event.currentTarget.reset();
+  renderCart();
+  const download = document.createElement('button');
+  download.type = 'button';
+  download.className = 'button outline';
+  download.textContent = 'Descargar factura de prueba';
+  download.addEventListener('click', () => market.download(sale));
+  feedback.replaceChildren('Compra de prueba registrada. ', download);
+  download.focus();
 });
+
+function refreshData(catalog = market.read().catalog) {
+  currentProducts = catalog;
+  byId = new Map(catalog.map(product => [product.id, product]));
+  renderCatalog();
+  renderCart();
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === market.key) refreshData();
+  if (event.key === cartKey) {
+    cart = readCart();
+    renderCart();
+  }
+});
+window.addEventListener('pageshow', () => refreshData());
 
 const navLinks = [...document.querySelectorAll('nav a')];
 function markCurrentSection() {

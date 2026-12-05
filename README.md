@@ -1,12 +1,19 @@
 # EcoMarket
 
-Catálogo de productos para el hogar, la alimentación y el cuidado personal. La tienda funciona con HTML, CSS y JavaScript, sin dependencias de instalación.
+Tienda académica de productos para el hogar, la alimentación y el cuidado personal. Está hecha con HTML, CSS y JavaScript sin dependencias de ejecución.
 
-Abre `index.html` desde la raíz para ver la tienda. Si usas GitHub Pages, publica desde la raíz de la rama elegida.
+## Uso
 
-- Busca por nombre, descripción o categoría. La búsqueda reconoce palabras sin tildes.
-- Combina la búsqueda con una categoría y un orden de resultados.
-- Abre la ficha de un producto pulsando su foto.
-- Añade productos al carrito, ajusta las cantidades y descarga la lista. El navegador guarda el carrito localmente. La tienda es un catálogo académico sin procesamiento de pedidos ni pagos.
+Sirve la raíz del proyecto con un servidor estático para que la tienda y el administrador compartan el almacenamiento. Por ejemplo, abre el proyecto con Live Server o en GitHub Pages.
 
-Los productos, precios en pesos colombianos y categorías se editan en `catalogo.js`.
+- `index.html` abre la tienda. Busca, filtra y ordena el catálogo, abre las fichas y añade productos al carrito.
+- `admin/index.html` abre el panel. Puedes agregar, editar y borrar productos, consultar el resumen de ventas y descargar facturas de prueba.
+- Para generar una factura de prueba, añade productos al carrito, escribe el nombre del cliente y registra la compra. La factura conserva los nombres, cantidades y precios de la compra aunque después se edite o se borre un producto.
+
+La tienda, el carrito y el panel comparten datos mediante `localStorage` en el mismo navegador y origen. El panel es de demostración, sin autenticación de servidor. Las ventas son simuladas y las facturas descargadas son comprobantes de ejemplo sin validez fiscal.
+
+## Archivos
+
+- `CSS/` contiene los estilos de la tienda y del panel.
+- `main/` contiene el catálogo inicial, la persistencia compartida y la interacción de ambas páginas.
+- `assets/` y `catalogo/` contienen las imágenes.
