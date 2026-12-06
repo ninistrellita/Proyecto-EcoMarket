@@ -10,37 +10,71 @@
   <script src="../main/datos.js" defer></script>
   <script src="../main/admin.js" defer></script>
 </head>
-<body>
-  <header class="header"><div class="wrap header-inner admin-header">
-    <a class="brand" href="../index.html"><img src="../assets/logo.png" width="36" height="36" alt="">EcoMarket</a>
-    <nav aria-label="Navegación del panel">
-      <a href="#resumen">Resumen</a><a href="#productos">Productos</a><a href="#ventas">Ventas y facturas</a>
-    </nav>
-    <a class="button outline" href="../index.html">Volver a la tienda</a>
-  </div></header>
-  <main class="wrap admin">
-    <section id="resumen" aria-labelledby="admin-title">
-      <h1 id="admin-title">Administración</h1>
-      <p class="note">Panel de demostración. Los datos se guardan en este navegador.</p>
-      <dl class="metrics">
-        <div><dt>Productos</dt><dd id="metric-products">0</dd></div>
-        <div><dt>Ventas registradas</dt><dd id="metric-sales">0</dd></div>
-        <div><dt>Importe total de prueba</dt><dd id="metric-total">$0</dd></div>
-      </dl>
-    </section>
-    <section id="productos" aria-labelledby="products-title">
-      <div class="admin-heading"><h2 id="products-title">Productos</h2><button type="button" class="button primary" id="new-product">Agregar producto</button></div>
+<body class="admin-page">
+  <section class="login" id="login-view" aria-labelledby="login-title">
+    <div class="login-card">
+      <a class="brand" href="../index.html"><img src="../assets/logo.png" width="36" height="36" alt="">EcoMarket</a>
+      <h1 id="login-title">Iniciar sesión</h1>
+      <form id="login-form" method="post">
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required>
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" role="alert"></p>
+        <button type="submit" class="button primary">Ingresar</button>
+      </form>
+      <noscript>Activa JavaScript para acceder al panel de demostración.</noscript>
+    </div>
+  </section>
+
+  <div class="dashboard" id="dashboard-view" hidden>
+    <aside class="sidebar">
+      <div class="profile">
+        <img src="../assets/logo.png" width="60" height="60" alt="">
+        <strong>Administración EcoMarket</strong>
+        <span>admin@gamil.com</span>
+      </div>
+      <nav class="panel-menu" aria-label="Navegación del panel">
+        <a href="#resumen" data-panel="resumen">Resumen</a>
+        <a href="#productos" data-panel="productos">Productos</a>
+        <a href="#ventas" data-panel="ventas">Ventas y facturas</a>
+      </nav>
+      <div class="panel-actions">
+        <a class="button outline" href="../index.html">Volver a la tienda</a>
+        <button type="button" class="button outline" id="logout">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="admin">
+      <header class="panel-header">
+        <h1 id="admin-title" tabindex="-1">Resumen</h1>
+        <p class="note">Sesión de demostración</p>
+      </header>
+      <section id="resumen" aria-label="Resumen">
+        <dl class="metrics">
+          <div><dt>Productos</dt><dd id="metric-products">0</dd></div>
+          <div><dt>Ventas registradas</dt><dd id="metric-sales">0</dd></div>
+          <div><dt>Unidades vendidas</dt><dd id="metric-units">0</dd></div>
+          <div><dt>Importe total de prueba</dt><dd id="metric-total">$0</dd></div>
+        </dl>
+        <div class="category-summary">
+          <h2>Productos por categoría</h2>
+          <dl id="metric-categories"></dl>
+        </div>
+      </section>
+      <section id="productos" aria-label="Productos" hidden>
+      <div class="admin-heading"><button type="button" class="button primary" id="new-product">Agregar producto</button></div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de productos">
         <table><thead><tr><th scope="col">Producto</th><th scope="col">Categorías</th><th scope="col">Precio</th><th scope="col">Acciones</th></tr></thead><tbody id="product-rows"></tbody></table>
       </div>
     </section>
-    <section id="ventas" aria-labelledby="sales-title">
-      <div class="admin-heading"><h2 id="sales-title">Ventas y facturas</h2></div>
+    <section id="ventas" aria-label="Ventas y facturas" hidden>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de ventas">
         <table><thead><tr><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Total</th><th scope="col">Factura</th></tr></thead><tbody id="sales-rows"></tbody></table>
       </div>
     </section>
-  </main>
+    </main>
+  </div>
   <dialog id="product-editor" aria-labelledby="editor-title">
     <div class="dialog-top"><h2 id="editor-title">Agregar producto</h2><form method="dialog"><button class="close" aria-label="Cerrar editor">×</button></form></div>
     <form id="product-form" class="admin-form">

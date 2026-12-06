@@ -17,11 +17,99 @@
     statusTimer = setTimeout(() => { status.textContent = ''; }, 4000);
   }
 
+  const sessionKey = 'ecomarket-admin-demo';
+  const loginView = document.querySelector('#login-view');
+  const dashboard = document.querySelector('#dashboard-view');
+  const loginForm = document.querySelector('#login-form');
+  const loginError = document.querySelector('#login-error');
+  const heading = document.querySelector('#admin-title');
+  const menu = [...document.querySelectorAll('[data-panel]')];
+  let signedIn = readSession();
+
+  function readSession() {
+    try {
+      return sessionStorage.getItem(sessionKey) === 'active';
+    } catch {
+      return false;
+    }
+  }
+
+  function rememberSession(active) {
+    try {
+      if (active) sessionStorage.setItem(sessionKey, 'active');
+      else sessionStorage.removeItem(sessionKey);
+    } catch {
+      // The demo remains usable with an in-memory session.
+    }
+  }
+
+  function showPanel(moveFocus = false) {
+    const current = menu.find(link => link.hash === location.hash) || menu[0];
+    menu.forEach(link => {
+      const selected = link === current;
+      document.getElementById(link.dataset.panel).hidden = !selected;
+      if (selected) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    heading.textContent = current.textContent;
+    if (moveFocus) heading.focus();
+  }
+
+  function showSession(moveFocus = false) {
+    loginView.hidden = signedIn;
+    dashboard.hidden = !signedIn;
+    if (signedIn) {
+      showPanel(moveFocus);
+      render();
+    } else if (moveFocus) {
+      document.querySelector('#login-email').focus();
+    }
+  }
+
+  loginForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const credentials = new FormData(loginForm);
+    if (credentials.get('email').trim().toLowerCase() !== 'admin@gamil.com'
+      || credentials.get('password') !== '123456') {
+      loginError.textContent = 'Correo o contraseña incorrectos.';
+      document.querySelector('#login-password').select();
+      return;
+    }
+    signedIn = true;
+    rememberSession(true);
+    loginForm.reset();
+    loginError.textContent = '';
+    showSession(true);
+  });
+
+  document.querySelector('#logout').addEventListener('click', () => {
+    signedIn = false;
+    rememberSession(false);
+    history.replaceState(null, '', location.pathname + location.search);
+    showSession(true);
+  });
+  window.addEventListener('hashchange', () => { if (signedIn) showPanel(true); });
+
   function render() {
+    if (!signedIn) return;
     const { catalog, sales } = market.read();
     document.querySelector('#metric-products').textContent = catalog.length;
     document.querySelector('#metric-sales').textContent = sales.length;
     document.querySelector('#metric-total').textContent = money.format(sales.reduce((sum, sale) => sum + sale.total, 0));
+    document.querySelector('#metric-units').textContent = sales.reduce(
+      (sum, sale) => sum + sale.lines.reduce((units, line) => units + line.quantity, 0), 0
+    );
+    const categoryRows = Object.entries(categories).map(([key, label]) => {
+      const row = document.createElement('div');
+      const name = document.createElement('dt');
+      const count = document.createElement('dd');
+      name.textContent = label;
+      count.textContent = catalog.filter(product => product.categories.includes(key)).length;
+      row.append(name, count);
+      return row;
+    });
+    document.querySelector('#metric-categories').replaceChildren(...categoryRows);
+
     productRows.innerHTML = catalog.map(product => `<tr>
       <th scope="row"><img src="${escape(market.imageUrl(product.image, '../'))}" alt="" width="42" height="42"> ${escape(product.name)}</th>
       <td>${escape(product.categories.map(category => categories[category]).join(', '))}</td>
@@ -129,5 +217,6 @@
   });
   document.querySelector('#invoice-download').addEventListener('click', () => market.download(activeInvoice));
   window.addEventListener('storage', event => { if (event.key === market.key) render(); });
-  window.addEventListener('pageshow', render);
+  window.addEventListener('pageshow', () => showSession());
+  showSession();
 })();
